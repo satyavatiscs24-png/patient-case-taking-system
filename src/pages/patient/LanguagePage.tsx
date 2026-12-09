@@ -5,6 +5,7 @@ import { PatientLayout } from '../../layouts/PatientLayout';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { apiRequest } from '../../lib/api';
+import { getTranslator } from '../../lib/i18n';
 
 const LANGUAGES = [
   { name: 'English', native: 'English', desc: 'Default clinical terminology & UI' },
@@ -20,6 +21,18 @@ export function LanguagePage() {
   const navigate = useNavigate();
   const [selected, setSelected] = useState(user?.preferredLanguage || 'English');
   const [saving, setSaving] = useState(false);
+  const { t } = getTranslator(selected);
+
+  const handleSelectLanguage = async (langName: string) => {
+    setSelected(langName);
+    try {
+      await apiRequest('/api/auth/profile', {
+        method: 'PUT',
+        body: JSON.stringify({ preferredLanguage: langName }),
+      });
+      await refreshUser();
+    } catch {}
+  };
 
   const handleContinue = async () => {
     setSaving(true);
@@ -47,8 +60,8 @@ export function LanguagePage() {
               <Globe className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-900">Select Preferred Language</h1>
-              <p className="text-sm text-slate-500">Choose the language for your case-taking and consent.</p>
+              <h1 className="text-xl font-bold text-slate-900">{t('selectLangTitle')}</h1>
+              <p className="text-sm text-slate-500">{t('selectLangSub')}</p>
             </div>
           </div>
 
@@ -59,7 +72,7 @@ export function LanguagePage() {
                 <button
                   key={lang.name}
                   type="button"
-                  onClick={() => setSelected(lang.name)}
+                  onClick={() => handleSelectLanguage(lang.name)}
                   className={`text-left p-4 rounded-xl border-2 transition flex items-start justify-between ${
                     active
                       ? 'border-[#0B5ED7] bg-blue-50/50'
@@ -84,7 +97,7 @@ export function LanguagePage() {
               disabled={saving}
               className="px-6 py-2.5 rounded-xl bg-[#0B5ED7] hover:bg-blue-700 text-white text-sm font-semibold inline-flex items-center gap-2 transition disabled:opacity-60"
             >
-              <span>{saving ? 'Saving...' : 'Continue to Consent'}</span>
+              <span>{saving ? 'Saving...' : t('continueConsent')}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

@@ -5,11 +5,13 @@ import { PatientLayout } from '../../layouts/PatientLayout';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { apiRequest } from '../../lib/api';
+import { getTranslator } from '../../lib/i18n';
 
 export function NewCasePage() {
   const { user } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const { t } = getTranslator(user?.preferredLanguage);
 
   const [consent, setConsent] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -60,8 +62,8 @@ export function NewCasePage() {
               <MessageSquarePlus className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-900">Start New Case-Taking Session</h1>
-              <p className="text-sm text-slate-500">Confirm your basic details before beginning the AI-guided intake.</p>
+              <h1 className="text-xl font-bold text-slate-900">{t('newCaseTitle')}</h1>
+              <p className="text-sm text-slate-500">{t('newCaseSub')}</p>
             </div>
           </div>
 
@@ -148,7 +150,7 @@ export function NewCasePage() {
                   disabled={creating}
                   className="px-6 py-2.5 rounded-xl bg-[#0B5ED7] hover:bg-blue-700 text-white text-sm font-semibold inline-flex items-center gap-2 transition disabled:opacity-60"
                 >
-                  <span>{creating ? 'Starting...' : 'Begin AI Case-Taking'}</span>
+                  <span>{creating ? 'Starting...' : t('beginAiCase')}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>

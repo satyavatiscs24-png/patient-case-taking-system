@@ -2,11 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, FileText, PlayCircle } from 'lucide-react';
 import { PatientLayout } from '../../layouts/PatientLayout';
+import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../lib/api';
+import { getTranslator } from '../../lib/i18n';
 import { EmptyState, LoadingSkeleton, StatusBadge } from '../../components/SharedUI';
 
 export function RecordsPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { t } = getTranslator(user?.preferredLanguage);
   const [sessions, setSessions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -36,7 +40,7 @@ export function RecordsPage() {
       <div className="space-y-5">
         <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold text-slate-900">My Medical Records</h1>
+            <h1 className="text-xl font-bold text-slate-900">{t('recordsTitle')}</h1>
             <p className="text-sm text-slate-500">Search and review your previous case-taking sessions and doctor approvals.</p>
           </div>
           <div className="flex flex-wrap gap-2.5">

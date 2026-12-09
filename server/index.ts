@@ -7,6 +7,7 @@ import { db, initDatabase, hashPassword, verifyPassword } from './db.js';
 import { signToken, requireAuth, requireRole, type AuthenticatedRequest } from './auth.js';
 import {
   CASE_SECTIONS,
+  getCaseSections,
   detectRedFlags,
   generateAdaptiveFollowUp,
   getAiMode,
@@ -221,6 +222,11 @@ app.put('/api/auth/profile', requireAuth, (req: AuthenticatedRequest, res) => {
   ).run(fullName || null, mobile || null, preferredLanguage || null, req.user!.userId);
 
   if (req.user!.role === 'patient' && req.user!.patientId) {
+    if (preferredLanguage) {
+      db.prepare(
+        `UPDATE intake_sessions SET language = ? WHERE patient_id = ? AND status IN ('draft', 'in_progress')`
+      ).run(preferredLanguage, req.user!.patientId);
+    }
     db.prepare(
       `UPDATE patients SET
         age = COALESCE(?, age),
@@ -421,7 +427,7 @@ function buildFullSessionBundle(sessionId: number) {
     alerts,
     reviews,
     his,
-    sections: CASE_SECTIONS,
+    sections: getCaseSections(session.language || patient?.preferred_language || 'English'),
     aiMode: getAiMode(),
   };
 }
@@ -573,13 +579,16 @@ app.post('/api/patient/sessions/:id/ai-chat', requireAuth, requireRole('patient'
     }
   }
 
-  const adaptive = !isFollowUp
-    ? generateAdaptiveFollowUp(sectionKey, cleanAnswer)
-    : { acknowledgement: 'Thank you for the additional detail. Moving to the next clinical section.', followUpQuestion: null };
+  const lang = req.body?.language || session.language || 'English';
+  const localizedSections = getCaseSections(lang);
 
-  const currentIndex = CASE_SECTIONS.findIndex((s) => s.key === sectionKey);
-  const nextSection = !adaptive.followUpQuestion && currentIndex >= 0 && currentIndex + 1 < CASE_SECTIONS.length
-    ? CASE_SECTIONS[currentIndex + 1]
+  const adaptive = !isFollowUp
+    ? generateAdaptiveFollowUp(sectionKey, cleanAnswer, lang)
+    : { acknowledgement: generateAdaptiveFollowUp(sectionKey, cleanAnswer, lang).acknowledgement, followUpQuestion: null };
+
+  const currentIndex = localizedSections.findIndex((s) => s.key === sectionKey);
+  const nextSection = !adaptive.followUpQuestion && currentIndex >= 0 && currentIndex + 1 < localizedSections.length
+    ? localizedSections[currentIndex + 1]
     : null;
 
   const completedCount = db

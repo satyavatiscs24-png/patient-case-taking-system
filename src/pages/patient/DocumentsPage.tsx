@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FileUp, Eye, Trash2, Save, FileText, Info, X } from 'lucide-react';
 import { PatientLayout } from '../../layouts/PatientLayout';
+import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { apiRequest, getToken } from '../../lib/api';
+import { getTranslator } from '../../lib/i18n';
 import { ConfirmDialog, EmptyState, LoadingSkeleton, StatusBadge } from '../../components/SharedUI';
 
 const CATEGORIES = [
@@ -15,7 +17,9 @@ const CATEGORIES = [
 
 export function DocumentsPage() {
   const [searchParams] = useSearchParams();
+  const { user } = useAuth();
   const { showToast } = useToast();
+  const { t } = getTranslator(user?.preferredLanguage);
   const sessionId = searchParams.get('sessionId');
 
   const [documents, setDocuments] = useState<any[]>([]);
@@ -118,7 +122,7 @@ export function DocumentsPage() {
         <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
-              <h1 className="text-xl font-bold text-slate-900">Medical Document Upload &amp; OCR</h1>
+              <h1 className="text-xl font-bold text-slate-900">{t('documentsTitle')}</h1>
               <p className="text-sm text-slate-500">
                 Upload prescriptions, lab reports, or discharge summaries (PDF, JPG, PNG up to 10MB).
               </p>

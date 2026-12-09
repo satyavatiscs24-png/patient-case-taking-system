@@ -15,6 +15,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { apiRequest } from '../lib/api';
+import { getTranslator } from '../lib/i18n';
 import { LanguageSelector, MedicalLogo } from '../components/SharedUI';
 
 export function PatientLayout({ children }: { children: React.ReactNode }) {
@@ -23,14 +24,15 @@ export function PatientLayout({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const { t } = getTranslator(user?.preferredLanguage);
 
   const navItems = [
-    { to: '/patient/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/patient/new-case', label: 'Start Case-Taking', icon: MessageSquarePlus },
-    { to: '/patient/records', label: 'My Medical Records', icon: FolderHeart },
-    { to: '/patient/documents', label: 'Upload Documents', icon: FileUp },
-    { to: '/patient/ayush-assessment', label: 'AYUSH Assessment', icon: Leaf },
-    { to: '/patient/profile', label: 'My Profile', icon: UserCircle },
+    { to: '/patient/dashboard', label: t('navDashboard'), icon: LayoutDashboard },
+    { to: '/patient/new-case', label: t('navStartCase'), icon: MessageSquarePlus },
+    { to: '/patient/records', label: t('navRecords'), icon: FolderHeart },
+    { to: '/patient/documents', label: t('navDocuments'), icon: FileUp },
+    { to: '/patient/ayush-assessment', label: t('navAyush'), icon: Leaf },
+    { to: '/patient/profile', label: t('navProfile'), icon: UserCircle },
   ];
 
   const handleLanguageChange = async (lang: string) => {
@@ -103,7 +105,7 @@ export function PatientLayout({ children }: { children: React.ReactNode }) {
 
         <div className="p-4 border-t border-slate-100 space-y-3">
           <div className="bg-teal-50/70 border border-teal-100 rounded-xl p-3">
-            <p className="text-xs font-semibold text-teal-900">Patient ID</p>
+            <p className="text-xs font-semibold text-teal-900">{t('patientId')}</p>
             <p className="text-xs text-teal-700 font-mono mt-0.5">
               {user?.profile?.patient_code || 'PAT-2026'}
             </p>
@@ -113,7 +115,7 @@ export function PatientLayout({ children }: { children: React.ReactNode }) {
             className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition"
           >
             <LogOut className="w-4 h-4" />
-            <span>Logout</span>
+            <span>{t('navLogout')}</span>
           </button>
         </div>
       </aside>
@@ -130,9 +132,9 @@ export function PatientLayout({ children }: { children: React.ReactNode }) {
               <Menu className="w-5 h-5" />
             </button>
             <div>
-              <p className="text-xs text-slate-500 hidden sm:block">Patient Case-Taking Portal</p>
+              <p className="text-xs text-slate-500 hidden sm:block">{t('portalTitle')}</p>
               <p className="text-sm font-semibold text-slate-900">
-                Welcome, {user?.fullName || 'Patient'}
+                {t('welcome')}, {user?.fullName || 'Patient'}
               </p>
             </div>
           </div>

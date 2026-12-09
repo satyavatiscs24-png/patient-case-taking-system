@@ -5,12 +5,14 @@ import { PatientLayout } from '../../layouts/PatientLayout';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { apiRequest } from '../../lib/api';
+import { getTranslator } from '../../lib/i18n';
 import { StatusBadge } from '../../components/SharedUI';
 
 export function ConsentPage() {
   const { user } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const { t } = getTranslator(user?.preferredLanguage);
 
   const [decision, setDecision] = useState<'accepted' | 'declined' | null>(null);
   const [existingConsent, setExistingConsent] = useState<any>(null);
@@ -68,9 +70,9 @@ export function ConsentPage() {
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-slate-900">Informed Patient Consent</h1>
+                <h1 className="text-xl font-bold text-slate-900">{t('consentTitle')}</h1>
                 <p className="text-sm text-slate-500">
-                  Language: <span className="font-medium text-slate-700">{user?.preferredLanguage || 'English'}</span>
+                  {t('consentLangLabel')}: <span className="font-medium text-slate-700">{user?.preferredLanguage || 'English'}</span>
                 </p>
               </div>
             </div>
@@ -86,34 +88,24 @@ export function ConsentPage() {
 
           <div className="mt-5 space-y-4 text-sm text-slate-700 leading-relaxed bg-slate-50 rounded-2xl p-5 border border-slate-200/70">
             <div>
-              <h2 className="font-semibold text-slate-900">1. Medical Information Collection</h2>
-              <p className="text-slate-600 mt-0.5">
-                You are voluntarily providing your chief complaints, medical history, allergies, medications, and AYUSH wellness details to assist your healthcare provider.
-              </p>
+              <h2 className="font-semibold text-slate-900">{t('consent1Title')}</h2>
+              <p className="text-slate-600 mt-0.5">{t('consent1Body')}</p>
             </div>
             <div>
-              <h2 className="font-semibold text-slate-900">2. Processing of Uploaded Documents</h2>
-              <p className="text-slate-600 mt-0.5">
-                Prescriptions, lab reports, and discharge summaries you upload may undergo automated text extraction (OCR) to organize relevant clinical details.
-              </p>
+              <h2 className="font-semibold text-slate-900">{t('consent2Title')}</h2>
+              <p className="text-slate-600 mt-0.5">{t('consent2Body')}</p>
             </div>
             <div>
-              <h2 className="font-semibold text-slate-900">3. AI-Assisted Information Organization</h2>
-              <p className="text-slate-600 mt-0.5">
-                Automated intake tools organize your answers into a structured clinical summary. <strong>AI does not independently diagnose conditions or prescribe treatment.</strong>
-              </p>
+              <h2 className="font-semibold text-slate-900">{t('consent3Title')}</h2>
+              <p className="text-slate-600 mt-0.5">{t('consent3Body')}</p>
             </div>
             <div>
-              <h2 className="font-semibold text-slate-900">4. Doctor Review &amp; Verification</h2>
-              <p className="text-slate-600 mt-0.5">
-                Every generated summary is marked as requiring qualified doctor verification before it is finalized or transferred to hospital records.
-              </p>
+              <h2 className="font-semibold text-slate-900">{t('consent4Title')}</h2>
+              <p className="text-slate-600 mt-0.5">{t('consent4Body')}</p>
             </div>
             <div>
-              <h2 className="font-semibold text-slate-900">5. Medical Data Privacy</h2>
-              <p className="text-slate-600 mt-0.5">
-                Your health records are stored securely with role-based access control so only you and authorized clinical staff can view your case.
-              </p>
+              <h2 className="font-semibold text-slate-900">{t('consent5Title')}</h2>
+              <p className="text-slate-600 mt-0.5">{t('consent5Body')}</p>
             </div>
           </div>
 
@@ -141,8 +133,8 @@ export function ConsentPage() {
             >
               <FileCheck2 className={`w-5 h-5 ${decision === 'accepted' ? 'text-emerald-600' : 'text-slate-400'}`} />
               <div>
-                <p className="text-sm font-semibold text-slate-900">Accept Consent</p>
-                <p className="text-xs text-slate-500">I agree to proceed with digital case-taking</p>
+                <p className="text-sm font-semibold text-slate-900">{t('acceptConsent')}</p>
+                <p className="text-xs text-slate-500">{t('acceptConsentSub')}</p>
               </div>
             </button>
 
@@ -157,8 +149,8 @@ export function ConsentPage() {
             >
               <AlertOctagon className={`w-5 h-5 ${decision === 'declined' ? 'text-red-600' : 'text-slate-400'}`} />
               <div>
-                <p className="text-sm font-semibold text-slate-900">Decline Consent</p>
-                <p className="text-xs text-slate-500">Do not collect or process my medical data</p>
+                <p className="text-sm font-semibold text-slate-900">{t('declineConsent')}</p>
+                <p className="text-xs text-slate-500">{t('declineConsentSub')}</p>
               </div>
             </button>
           </div>
@@ -169,7 +161,7 @@ export function ConsentPage() {
               onClick={() => navigate('/patient/dashboard')}
               className="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition"
             >
-              Back to Dashboard
+              {t('backDashboard')}
             </button>
             <button
               type="button"
@@ -177,7 +169,7 @@ export function ConsentPage() {
               disabled={saving || !decision}
               className="px-6 py-2.5 rounded-xl bg-[#0B5ED7] hover:bg-blue-700 text-white text-sm font-semibold inline-flex items-center gap-2 transition disabled:opacity-50"
             >
-              <span>{saving ? 'Recording...' : 'Continue'}</span>
+              <span>{saving ? 'Recording...' : t('continueBtn')}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

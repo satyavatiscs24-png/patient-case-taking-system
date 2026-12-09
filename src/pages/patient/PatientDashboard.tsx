@@ -13,6 +13,7 @@ import {
 import { PatientLayout } from '../../layouts/PatientLayout';
 import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../lib/api';
+import { getTranslator } from '../../lib/i18n';
 import { LoadingSkeleton, StatusBadge, EmptyState } from '../../components/SharedUI';
 
 export function PatientDashboard() {
@@ -21,6 +22,7 @@ export function PatientDashboard() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const { t } = getTranslator(user?.preferredLanguage);
 
   useEffect(() => {
     apiRequest('/api/patient/dashboard')
@@ -38,10 +40,10 @@ export function PatientDashboard() {
         <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">
-              Welcome back, {user?.fullName || 'Patient'}
+              {t('welcomeBack')}, {user?.fullName || 'Patient'}
             </h1>
             <p className="text-sm text-slate-500 mt-1">
-              Organize your symptoms, medical reports, and AYUSH assessment for your upcoming doctor consultation.
+              {t('dashboardSubtitle')}
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
@@ -50,7 +52,7 @@ export function PatientDashboard() {
               className="px-4 py-2.5 rounded-xl bg-[#0B5ED7] hover:bg-blue-700 text-white text-sm font-semibold inline-flex items-center gap-2 shadow-xs transition"
             >
               <PlusCircle className="w-4 h-4" />
-              <span>Start New Case-Taking</span>
+              <span>{t('startNewCase')}</span>
             </button>
           </div>
         </div>
@@ -66,7 +68,7 @@ export function PatientDashboard() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500 uppercase">Total Medical Records</span>
+                <span className="text-xs font-semibold text-slate-500 uppercase">{t('totalRecords')}</span>
                 <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#0B5ED7] flex items-center justify-center">
                   <FileText className="w-4 h-4" />
                 </div>
@@ -77,7 +79,7 @@ export function PatientDashboard() {
 
             <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500 uppercase">Completed Sessions</span>
+                <span className="text-xs font-semibold text-slate-500 uppercase">{t('completedSessions')}</span>
                 <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                   <CheckCircle2 className="w-4 h-4" />
                 </div>
@@ -88,7 +90,7 @@ export function PatientDashboard() {
 
             <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500 uppercase">Pending Sessions</span>
+                <span className="text-xs font-semibold text-slate-500 uppercase">{t('pendingSessions')}</span>
                 <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                   <Clock className="w-4 h-4" />
                 </div>
@@ -99,7 +101,7 @@ export function PatientDashboard() {
 
             <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500 uppercase">Uploaded Documents</span>
+                <span className="text-xs font-semibold text-slate-500 uppercase">{t('uploadedDocs')}</span>
                 <div className="w-9 h-9 rounded-xl bg-teal-50 text-[#0D9488] flex items-center justify-center">
                   <FileUp className="w-4 h-4" />
                 </div>

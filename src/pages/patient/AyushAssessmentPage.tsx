@@ -2,14 +2,18 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Leaf, Save, ArrowRight } from 'lucide-react';
 import { PatientLayout } from '../../layouts/PatientLayout';
+import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { apiRequest } from '../../lib/api';
+import { getTranslator } from '../../lib/i18n';
 import { LoadingSkeleton } from '../../components/SharedUI';
 
 export function AyushAssessmentPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { showToast } = useToast();
+  const { t } = getTranslator(user?.preferredLanguage);
 
   const [sessionId, setSessionId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
@@ -113,7 +117,7 @@ export function AyushAssessmentPage() {
                 <Leaf className="w-6 h-6" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-slate-900">AYUSH Wellness Assessment</h1>
+                <h1 className="text-xl font-bold text-slate-900">{t('ayushTitle')}</h1>
                 <p className="text-sm text-slate-500">
                   Record Prakriti, Vikriti, Agni, Koshtha, Ahara, Vihara, and Dashavidha Pariksha details.
                 </p>

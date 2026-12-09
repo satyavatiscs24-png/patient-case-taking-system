@@ -15,8 +15,10 @@ import {
   Info,
 } from 'lucide-react';
 import { PatientLayout } from '../../layouts/PatientLayout';
+import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { apiRequest } from '../../lib/api';
+import { getTranslator } from '../../lib/i18n';
 import { LoadingSkeleton, StatusBadge } from '../../components/SharedUI';
 
 interface ChatMsg {
@@ -30,7 +32,9 @@ interface ChatMsg {
 export function AiCaseTakingPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { showToast } = useToast();
+  const { t, speechLang } = getTranslator(user?.preferredLanguage);
 
   const [bundle, setBundle] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -93,7 +97,7 @@ export function AiCaseTakingPage() {
 
   useEffect(() => {
     loadSession();
-  }, [searchParams.get('sessionId')]);
+  }, [searchParams.get('sessionId'), user?.preferredLanguage]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -123,6 +127,7 @@ export function AiCaseTakingPage() {
           questionText,
           answerText: answer,
           isFollowUp,
+          language: user?.preferredLanguage || bundle.session.language,
         }),
       });
 
@@ -191,7 +196,7 @@ export function AiCaseTakingPage() {
       return;
     }
     const recognition = new SpeechRecognition();
-    recognition.lang = 'en-IN';
+    recognition.lang = speechLang;
     recognition.interimResults = false;
     recognition.onstart = () => setListening(true);
     recognition.onend = () => setListening(false);
@@ -254,10 +259,10 @@ export function AiCaseTakingPage() {
               <span className="text-xs font-mono font-bold text-[#0B5ED7]">{bundle?.session?.session_code}</span>
               <StatusBadge status={bundle?.session?.status} />
             </div>
-            <h2 className="text-base font-bold text-slate-900 mt-2">Case-Taking Progress</h2>
+            <h2 className="text-base font-bold text-slate-900 mt-2">{t('caseProgress')}</h2>
             <div className="mt-3">
               <div className="flex justify-between text-xs font-medium text-slate-600 mb-1">
-                <span>Completion</span>
+                <span>{t('completion')}</span>
                 <span>{bundle?.session?.progress_percent || 0}%</span>
               </div>
               <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
@@ -276,7 +281,7 @@ export function AiCaseTakingPage() {
           </div>
 
           <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
-            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Intake Sections</h3>
+            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">{t('intakeSections')}</h3>
             <div className="space-y-1 max-h-80 overflow-y-auto pr-1">
               {sections.map((sec: any, idx: number) => {
                 const isDone = completedKeys.has(sec.key);
@@ -332,7 +337,7 @@ export function AiCaseTakingPage() {
               className="w-full py-2.5 px-3 rounded-xl bg-[#0B5ED7] hover:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition"
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>Generate Clinical Summary</span>
+              <span>{t('generateSummary')}</span>
             </button>
           </div>
         </div>
@@ -345,7 +350,7 @@ export function AiCaseTakingPage() {
                 <Bot className="w-5 h-5" />
               </div>
               <div>
-                <h1 className="text-sm font-bold text-slate-900">AI-Assisted Case-Taking</h1>
+                <h1 className="text-sm font-bold text-slate-900">{t('aiChatTitle')}</h1>
                 <p className="text-[11px] text-slate-500">
                   Current: <span className="font-semibold text-[#0B5ED7]">{currentSection?.label || 'Completed'}</span>
                 </p>
@@ -455,7 +460,7 @@ export function AiCaseTakingPage() {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Type your response or use voice input..."
+                placeholder={t('aiChatPlaceholder')}
                 className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#0B5ED7]/25"
               />
               <button
@@ -464,25 +469,25 @@ export function AiCaseTakingPage() {
                 className="px-4 py-2.5 rounded-xl bg-[#0B5ED7] hover:bg-blue-700 text-white text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-50 transition"
               >
                 <Send className="w-4 h-4" />
-                <span className="hidden sm:inline">Send</span>
+                <span className="hidden sm:inline">{t('sendBtn')}</span>
               </button>
               <button
                 type="button"
                 onClick={handleNextSection}
                 className="px-3 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold inline-flex items-center gap-1 transition"
               >
-                <span>Next</span>
+                <span>{t('nextBtn')}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
             <div className="flex items-center justify-between text-[11px] text-slate-500 px-1">
-              <span>AI organizes your intake; it does not diagnose or prescribe.</span>
+              <span>{t('aiDisclaimer')}</span>
               <button
                 type="button"
                 onClick={() => showToast('Session progress is automatically saved.', 'success')}
                 className="inline-flex items-center gap-1 text-[#0D9488] font-semibold hover:underline"
               >
-                <Save className="w-3 h-3" /> Progress Saved
+                <Save className="w-3 h-3" /> {t('progressSaved')}
               </button>
             </div>
           </form>

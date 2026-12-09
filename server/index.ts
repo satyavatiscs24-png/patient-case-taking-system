@@ -1235,6 +1235,14 @@ app.get('/api/doctor/records', requireAuth, requireRole('doctor', 'admin'), (_re
   res.json({ records });
 });
 
+const distDir = path.join(process.cwd(), 'dist');
+if (fs.existsSync(path.join(distDir, 'index.html'))) {
+  app.use(express.static(distDir));
+  app.get(/^\/(?!api).*/, (_req, res) => {
+    res.sendFile(path.join(distDir, 'index.html'));
+  });
+}
+
 app.listen(PORT, () => {
-  console.log(`Patient Case-Taking System API running on http://localhost:${PORT}`);
+  console.log(`Patient Case-Taking System running on http://localhost:${PORT}`);
 });

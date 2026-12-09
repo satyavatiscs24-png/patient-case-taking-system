@@ -8,6 +8,7 @@
     "server": "tsx watch server/index.ts",
     "client": "vite",
     "build": "vite build",
+    "start": "tsx server/index.ts",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [],

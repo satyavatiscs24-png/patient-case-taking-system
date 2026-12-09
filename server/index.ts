@@ -427,7 +427,7 @@ function buildFullSessionBundle(sessionId: number) {
     alerts,
     reviews,
     his,
-    sections: getCaseSections(session.language || patient?.preferred_language || 'English'),
+    sections: getCaseSections(patient?.preferred_language || session.language || 'English'),
     aiMode: getAiMode(),
   };
 }

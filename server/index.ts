@@ -1237,9 +1237,9 @@ app.get('/api/doctor/records', requireAuth, requireRole('doctor', 'admin'), (_re
 
 const distDir = path.join(process.cwd(), 'dist');
 if (fs.existsSync(path.join(distDir, 'index.html'))) {
-  app.use(express.static(distDir));
+  app.use(express.static(distDir, { dotfiles: 'allow' }));
   app.get(/^\/(?!api).*/, (_req, res) => {
-    res.sendFile(path.join(distDir, 'index.html'));
+    res.sendFile(path.join(distDir, 'index.html'), { dotfiles: 'allow' });
   });
 }
 
